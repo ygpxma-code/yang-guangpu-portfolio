@@ -131,6 +131,10 @@ reduceMotion.addEventListener('change', () => {
   visibleMotion.forEach(button => setMotion(button, !reduceMotion.matches && !pausedMotion.has(button)));
 });
 
+document.addEventListener('contextmenu', (event) => {
+  if (event.target instanceof HTMLVideoElement) event.preventDefault();
+});
+
 document.addEventListener('play', ({target}) => {
   if (!(target instanceof HTMLVideoElement)) return;
   document.querySelectorAll('video').forEach(video => { if (video !== target && !video.paused) video.pause(); });
