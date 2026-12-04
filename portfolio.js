@@ -10,6 +10,36 @@ themeButton.addEventListener('click', () => {
   try { localStorage.setItem('ygp-offline-theme', root.dataset.theme); } catch {}
 });
 
+const imagePreview = document.querySelector('#image-preview');
+if (typeof imagePreview.showModal === 'function') {
+  const previewImage = imagePreview.querySelector('img');
+  let previewTrigger;
+  let previewScrollY;
+
+  document.querySelectorAll('[data-image-preview]').forEach((link) => {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      previewTrigger = link;
+      previewScrollY = window.scrollY;
+      previewImage.alt = link.closest('figure').querySelector('img').alt;
+      previewImage.src = link.href;
+      imagePreview.showModal();
+    });
+  });
+
+  imagePreview.addEventListener('click', (event) => {
+    if (event.target === imagePreview) imagePreview.close();
+  });
+  imagePreview.addEventListener('close', () => {
+    if (imagePreview.open) return;
+    previewImage.removeAttribute('src');
+    previewTrigger?.focus({preventScroll: true});
+    window.scrollTo({top: previewScrollY, behavior: 'instant'});
+  });
+}
+
 const galleries = {
   tianmu: [
     ['01《天幕》文字天劫新', '天劫', 640, 272], ['02《天幕》文字天命新', '天命', 640, 272], ['03《天幕》文字涅槃新', '涅槃', 640, 272],
